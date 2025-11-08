@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedIn Post Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: #0077B5;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        textarea, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        textarea:focus, select:focus {
+            outline: none;
+            border-color: #0077B5;
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: 24px;
+            margin-top: 20px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-item label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 400;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: #0077B5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #006399;
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 32px;
+            padding: 24px;
+            background: #f7f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #0077B5;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .result-header h3 {
+            color: #333;
+            font-size: 16px;
+        }
+
+        .copy-btn {
+            padding: 6px 12px;
+            background: #0077B5;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #006399;
+        }
+
+        .result-content {
+            color: #333;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            font-size: 14px;
+        }
+
+        .success-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #10b981;
+            color: white;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        .error {
+            margin-top: 16px;
+            padding: 12px;
+            background: #fee;
+            border-left: 4px solid #f44;
+            border-radius: 4px;
+            color: #c33;
+            font-size: 14px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        .loader.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #0077B5;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .api-config {
+            margin-top: 24px;
+            padding: 16px;
+            background: #f0f4f8;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .api-config input {
+            width: 100%;
+            padding: 8px 12px;
+            margin-top: 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>LinkedIn Post Generator</h1>
+            <p>AI-powered multi-agent system for professional content</p>
+        </div>
+
+        <form id="postForm">
+            <div class="form-group">
+                <label for="description">Post Description *</label>
+                <textarea 
+                    id="description" 
+                    placeholder="Describe what you want to post about... (e.g., 'The impact of AI on modern business')"
+                    required
+                    minlength="10"
+                    maxlength="500"
+                ></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="tone">Tone</label>
+                <select id="tone">
+                    <option value="professional">Professional</option>
+                    <option value="casual">Casual</option>
+                    <option value="inspiring">Inspiring</option>
+                    <option value="educational">Educational</option>
+                </select>
+            </div>
+
+            <div class="checkbox-group">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="hashtags" checked>
+                    <label for="hashtags">Include Hashtags</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="autoPost">
+                    <label for="autoPost">Auto Post to LinkedIn</label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn" id="submitBtn">Generate Post</button>
+        </form>
+
+        <div class="loader" id="loader">
+            <div class="spinner"></div>
+            <p style="margin-top: 12px; color: #666;">Generating your post...</p>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="result" id="result">
+            <div class="result-header">
+                <h3>Generated Post</h3>
+                <button class="copy-btn" id="copyBtn">Copy</button>
+            </div>
+            <div class="result-content" id="resultContent"></div>
+            <span class="success-badge" id="successBadge" style="display: none;">✓ Posted to LinkedIn</span>
+        </div>
+
+        <div class="api-config">
+            <strong>API Endpoint:</strong>
+            <input type="text" id="apiUrl" value="http://localhost:8000" placeholder="http://localhost:8000">
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('postForm');
+        const loader = document.getElementById('loader');
+        const result = document.getElementById('result');
+        const error = document.getElementById('error');
+        const submitBtn = document.getElementById('submitBtn');
+        const resultContent = document.getElementById('resultContent');
+        const successBadge = document.getElementById('successBadge');
+        const copyBtn = document.getElementById('copyBtn');
+        const apiUrl = document.getElementById('apiUrl');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const description = document.getElementById('description').value.trim();
+            const tone = document.getElementById('tone').value;
+            const includeHashtags = document.getElementById('hashtags').checked;
+            const autoPost = document.getElementById('autoPost').checked;
+
+            if (!description || description.length < 10) {
+                showError('Please enter a description (minimum 10 characters)');
+                return;
+            }
+
+            // Hide previous results
+            result.classList.remove('show');
+            error.classList.remove('show');
+            successBadge.style.display = 'none';
+
+            // Show loader
+            loader.classList.add('show');
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${apiUrl.value}/generate-post`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        description,
+                        tone,
+                        include_hashtags: includeHashtags,
+                        auto_post: autoPost
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Failed to generate post');
+                }
+
+                // Show result
+                resultContent.textContent = data.post_content;
+                result.classList.add('show');
+
+                if (data.post_id) {
+                    successBadge.style.display = 'inline-block';
+                }
+
+            } catch (err) {
+                showError(err.message || 'An error occurred. Please try again.');
+            } finally {
+                loader.classList.remove('show');
+                submitBtn.disabled = false;
+            }
+        });
+
+        copyBtn.addEventListener('click', () => {
+            const text = resultContent.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                }, 2000);
+            });
+        });
+
+        function showError(message) {
+            error.textContent = message;
+            error.classList.add('show');
+        }
+    </script>
+</body>
+</html>
